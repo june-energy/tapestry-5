@@ -15,7 +15,7 @@ project.ext.versions = [
     testng: "7.5.1",
     easymock: "5.4.0",
     servletapi: "5.0.0",
-    spock: "2.3-groovy-3.0",
+    spock: "2.4-M4-groovy-4.0",
     hibernate: "5.4.32.Final", // Upgrade postponed due too many API changes from 5 to 6
     slf4j: "1.7.25",
     geb: "2.0",
@@ -175,7 +175,7 @@ subprojects {
     apply plugin: "base"
 
     jacoco {
-        toolVersion = "0.8.7"
+        toolVersion = "0.8.12"
     }
 
     sourceCompatibility = "8"

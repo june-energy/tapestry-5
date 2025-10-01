@@ -41,26 +41,50 @@ dependencies {
 
 def npmWorkingDir = "src/main/typescript/"
 
+def findNpm() {
+    def npm = isWindows() ? "npm.cmd" : "npm"
+    def nvmDir = System.getenv("NVM_DIR") ?: "${System.getProperty('user.home')}/.nvm"
+    def nodeVersion = System.getenv("NVM_BIN")?.replaceAll(".*/([^/]+)/bin", '$1')
+
+    if (nodeVersion && new File("${nvmDir}/versions/node/${nodeVersion}/bin/${npm}").exists()) {
+        return "${nvmDir}/versions/node/${nodeVersion}/bin/${npm}"
+    }
+
+    // Try to find npm via 'which' command
+    try {
+        def proc = ["sh", "-c", "which ${npm}"].execute()
+        proc.waitFor()
+        if (proc.exitValue() == 0) {
+            return proc.text.trim()
+        }
+    } catch (Exception ignored) {
+    }
+
+    // Fallback to just 'npm' and hope it's in PATH
+    return npm
+}
+
 task npmInstall(type: Exec) {
     group "TypeScript"
     description "Runs npm install"
-    
+
     workingDir = npmWorkingDir
-    commandLine isWindows() ? "npm.cmd" : "npm", 'install'
+    commandLine findNpm(), 'install'
 }
 
 task compileTypeScriptToAmd(type: Exec) {
     dependsOn npmInstall
 
     workingDir = npmWorkingDir
-    commandLine isWindows() ? "npm.cmd" : "npm", 'run', 'build-amd'
+
+    commandLine findNpm(), 'run', 'build-amd'
 }
 
 task compileTypeScriptToEsModule(type: Exec) {
     dependsOn npmInstall
-    
+
     workingDir = npmWorkingDir
-    commandLine isWindows() ? "npm.cmd" : "npm", 'run', 'build-es-module'
+    commandLine findNpm(), 'run', 'build-es-module'
 }
 
 task compileTypeScript() {
@@ -70,9 +94,9 @@ task compileTypeScript() {
 
 task generateTypeScriptDocs(type: Exec) {
     dependsOn npmInstall
-    
+
     workingDir = npmWorkingDir
-    commandLine isWindows() ? "npm.cmd" : "npm", 'run', 'docs'
+    commandLine findNpm(), 'run', 'docs'
 }
 
 task cleanTypeScriptFiles(type: Delete) {
